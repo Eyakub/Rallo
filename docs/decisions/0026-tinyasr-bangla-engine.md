@@ -50,8 +50,12 @@ above 100% words wrong on a 5-clip probe.
 
 - English words mixed into Bangla come out in Bangla letters, and product names can be misheard.
 - Words to recognize aren't used.
-- Open question upstream ([#143](https://github.com/dkaraush/tinyasr/issues/143)): whether every
-  outside contributor agreed to the move from GPL-3.0 to Apache-2.0. Settle this before a release.
+
+## License
+
+tinyasr moved from GPL-3.0 to Apache-2.0 on 2026-12-29. Its maintainer confirmed that the outside
+contributors agreed ([#143](https://github.com/dkaraush/tinyasr/issues/143), closed; checked
+2027-01-01).
 
 ## Updating
 
