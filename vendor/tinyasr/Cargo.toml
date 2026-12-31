@@ -1,0 +1,14 @@
+# Vendored from https://github.com/dkaraush/tinyasr at c2e03f26442ab2e4b9e14c3919a85eede2f86d84
+# (Apache-2.0). src/ and LICENSE are unmodified; this manifest is trimmed. Why it is
+# vendored: docs/decisions/0026-tinyasr-bangla-engine.md.
+[package]
+name = "tinyasr"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+publish = false
+
+[features]
+default = ["std"]
+std = []
+c-api = []
