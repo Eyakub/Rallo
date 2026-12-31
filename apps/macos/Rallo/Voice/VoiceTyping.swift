@@ -180,11 +180,12 @@ final class VoiceTyping {
         stop(reason: .error)
     }
 
-    /// Whisper, Parakeet or cloud on request, and Whisper on macOS 14–25 where Apple's engine isn't there.
+    /// Whisper, Parakeet, tinyasr or cloud on request, and Whisper on macOS 14–25 where Apple's engine isn't there.
     private static func makeSession() -> any VoiceEngineSession {
         let engine = UserDefaults.standard.string(forKey: "voiceEngine")
         if engine == "cloud" { return WhisperVoiceSession.cloud() }
         if engine == "parakeet" { return WhisperVoiceSession.parakeet() }
+        if engine == "tinyasr" { return WhisperVoiceSession.bangla() }
         if #available(macOS 26, *), engine != "whisper" { return VoiceSession() }
         return WhisperVoiceSession.local()
     }

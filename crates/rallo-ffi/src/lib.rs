@@ -4,6 +4,7 @@
 //! boundary. Generated Swift bindings come from these definitions; never edit
 //! them by hand.
 
+mod bangla;
 mod types;
 
 use std::io::Read;
@@ -25,6 +26,7 @@ use rallo_core::transfer::MAX_IMPORT_BYTES;
 use rallo_core::{ErrorCode, Store, StoreOptions};
 use rallo_platform_macos::{archive, local_time};
 
+pub use bangla::*;
 pub use types::*;
 
 uniffi::setup_scaffolding!();

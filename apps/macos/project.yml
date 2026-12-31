@@ -140,6 +140,8 @@ targets:
       - path: Rallo/Voice/ParakeetModelStore.swift
       - path: Rallo/Voice/ParakeetModel.swift
       - path: Rallo/Voice/ParakeetEngine.swift
+      - path: Rallo/Voice/BanglaModel.swift
+      - path: Rallo/Voice/BanglaEngine.swift
       - path: Rallo/Voice/CloudVoiceSupport.swift
       - path: Rallo/Backup/BackupPlan.swift
       - path: Rallo/Backup/BackupDestination.swift

@@ -6,6 +6,7 @@ members = [
     "crates/rallo-platform-macos",
     "crates/rallo-ffi",
 ]
+exclude = ["vendor"]
 
 [workspace.package]
 version = "0.16.0"
@@ -30,6 +31,7 @@ thiserror = "2.0.21"
 time = { version = "0.3.55", features = ["formatting", "parsing", "macros"] }
 unicode-normalization = "0.1.25"
 unicode-segmentation = "1.13.3"
+tinyasr = { path = "vendor/tinyasr" }
 uniffi = "0.32.2"
 uuid = { version = "1.26.1", features = ["v4", "serde"] }
 

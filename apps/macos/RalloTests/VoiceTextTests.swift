@@ -63,4 +63,11 @@ final class VoiceTextTests: XCTestCase {
         XCTAssertEqual(VoiceText.tidyLanguage(engine: "whisper", saved: "bn"), "bn")
         XCTAssertNil(VoiceText.tidyLanguage(engine: "apple", saved: nil))
     }
+
+    func testBanglaKeepsDoubledWords() {
+        XCTAssertEqual(VoiceText.tidyLanguage(engine: "tinyasr", saved: "en"), "bn")
+        XCTAssertEqual(VoiceText.tidy("আস্তে আস্তে কী কী বলো", dropFillers: false), "আস্তে আস্তে কী কী বলো")
+        XCTAssertEqual(VoiceText.tidy("আস্তে বলো", after: "আস্তে", dropFillers: false), "আস্তে বলো")
+        XCTAssertEqual(VoiceText.tidy("like like that", dropFillers: false), "like that")
+    }
 }

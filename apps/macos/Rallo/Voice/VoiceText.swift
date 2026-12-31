@@ -11,8 +11,19 @@ enum VoiceText {
     static let tidyKey = "voiceTidy"
     private static let fillers: Set<String> = ["um", "umm", "uh", "uhm", "er", "erm", "hmm", "mm", "mhm"]
 
-    /// Parakeet is English only whatever language is saved.
-    static func tidyLanguage(engine: String?, saved: String?) -> String? { engine == "parakeet" ? "en" : saved }
+    /// Parakeet is English only and tinyasr Bangla only, whatever language is saved.
+    static func tidyLanguage(engine: String?, saved: String?) -> String? {
+        switch engine {
+        case "parakeet": "en"
+        case "tinyasr": "bn"
+        default: saved
+        }
+    }
+
+    /// Bangla doubles words as grammar ("আস্তে আস্তে", "কী কী"), so a repeat there is no stutter.
+    private static func isBangla(_ word: String) -> Bool {
+        word.unicodeScalars.contains { (0x0980...0x09FF).contains($0.value) }
+    }
 
     /// Fillers are English; true when the voice language is English, or auto on an English Mac.
     static func fillersApply(language: String? = UserDefaults.standard.string(forKey: "voiceLanguage")) -> Bool {
@@ -26,7 +37,7 @@ enum VoiceText {
     /// Drops filler sounds ("um", "uh") and collapses a word said twice in a
     /// row ("like like", "I I think"), also across the boundary with the text
     /// typed before (`previous`). Words with digits are never collapsed, so
-    /// "5 5 5" stays. A filler used as a real word ("like" in "it was, like,
+    /// "5 5 5" stays, and neither are Bangla ones. A filler used as a real word ("like" in "it was, like,
     /// fine") needs understanding and is left to AI cleanup.
     static func tidy(_ text: String, after previous: String? = nil, dropFillers: Bool = fillersApply()) -> String {
         func word(_ token: Substring) -> String {
@@ -41,7 +52,7 @@ enum VoiceText {
             let afterDigit = prevToken?.contains(where: \.isNumber) ?? false
             if dropFillers, !afterDigit, fillers.contains(current) { continue }
             let sentenceEnd = prevToken.map { ".!?".contains($0.last ?? " ") } ?? false
-            if !current.isEmpty, current == last, !sentenceEnd, !current.contains(where: \.isNumber) {
+            if !current.isEmpty, current == last, !sentenceEnd, !current.contains(where: \.isNumber), !isBangla(current) {
                 // Keep the later token's punctuation ("like like," → "like,").
                 if !out.isEmpty { out[out.count - 1] = token }
                 prevToken = token

@@ -9,7 +9,7 @@ enum WhisperModelError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case let .http(code): "Hugging Face answered with HTTP \(code)."
+        case let .http(code): "The download server answered with HTTP \(code)."
         case .hashMismatch: "The download didn’t match the expected checksum, so it was discarded."
         case .io: "Rallo couldn’t save the model."
         }

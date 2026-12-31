@@ -22,6 +22,7 @@ bindgen = ["uniffi/cli"]
 rallo-core.workspace = true
 rallo-platform-macos.workspace = true
 thiserror.workspace = true
+tinyasr.workspace = true
 uniffi.workspace = true
 uuid.workspace = true
 

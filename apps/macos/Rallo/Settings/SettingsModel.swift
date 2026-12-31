@@ -65,6 +65,8 @@ final class SettingsModel: ObservableObject {
     private var whisperDownload: Task<Void, Never>?
     @Published var parakeetModel = WhisperModelState.checking
     private var parakeetDownload: Task<Void, Never>?
+    @Published var banglaModel = WhisperModelState.checking
+    private var banglaDownload: Task<Void, Never>?
     @Published var agents = AgentsStatus.checking
     @Published var agentsBusy = false
     @Published var agentsMessage: String?
@@ -125,6 +127,7 @@ final class SettingsModel: ObservableObject {
         clickUpMessage = nil
         checkWhisperModel()
         checkParakeetModel()
+        checkBanglaModel()
         Task { await loadAgents() }
     }
 
@@ -245,6 +248,55 @@ final class SettingsModel: ObservableObject {
 
     func showParakeetModel() {
         if case let .ready(path) = parakeetModel { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
+    }
+
+    // MARK: Bangla model (0026)
+
+    func checkBanglaModel() {
+        if case .downloading = banglaModel { return }
+        Task {
+            guard let files = await BanglaModel().locate() else {
+                if case .downloading = banglaModel { return }
+                banglaModel = .missing
+                return
+            }
+            if case .downloading = banglaModel { return }
+            banglaModel = .ready(files.model.path)
+        }
+    }
+
+    func downloadBanglaModel() {
+        guard banglaDownload == nil else { return }
+        banglaModel = .downloading(0)
+        banglaDownload = Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await BanglaModel().download { [weak self] fraction in
+                    Task { @MainActor in
+                        if case .downloading = self?.banglaModel { self?.banglaModel = .downloading(fraction) }
+                    }
+                }
+                banglaDownload = nil
+                banglaModel = .checking
+                checkBanglaModel()
+            } catch {
+                banglaDownload = nil
+                let cancelled = error is CancellationError || (error as? URLError)?.code == .cancelled
+                banglaModel = cancelled ? .missing : .failed(error.localizedDescription)
+            }
+        }
+    }
+
+    func cancelBanglaDownload() { banglaDownload?.cancel() }
+
+    func deleteBanglaModel() {
+        BanglaModel().delete()
+        Task { await BanglaEngine.shared.unload() }
+        banglaModel = .missing
+    }
+
+    func showBanglaModel() {
+        if case let .ready(path) = banglaModel { NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)]) }
     }
 
     // MARK: ClickUp (0010)

@@ -337,9 +337,9 @@ private struct VoiceTab: View {
     }
 
     /// Whisper's large models and the cloud engine take a language; Apple's
-    /// follows the Mac's, and Small is English only.
+    /// follows the Mac's, Small is English only, and tinyasr Bangla only.
     private var showsLanguage: Bool {
-        engine != "apple" && engine != "parakeet" && !(engine == "whisper" && selectedKind.languages != nil)
+        engine != "apple" && engine != "parakeet" && engine != "tinyasr" && !(engine == "whisper" && selectedKind.languages != nil)
     }
 
     private var appleAvailable: Bool {
@@ -382,6 +382,7 @@ private struct VoiceTab: View {
                     if appleAvailable { Text("Apple, on this Mac").tag("apple") }
                     Text("Whisper, on this Mac").tag("whisper")
                     Text("Parakeet, on this Mac").tag("parakeet")
+                    Text("Bangla (tinyasr), on this Mac").tag("tinyasr")
                     Text("Cloud, with your API key").tag("cloud")
                 }
                 if engine == "whisper" {
@@ -400,6 +401,11 @@ private struct VoiceTab: View {
                     modelRow(model.parakeetModel, name: "Parakeet", sizeLabel: ParakeetModelStore.sizeLabel,
                              download: model.downloadParakeetModel, cancel: model.cancelParakeetDownload,
                              show: model.showParakeetModel, delete: model.deleteParakeetModel)
+                }
+                if engine == "tinyasr" {
+                    modelRow(model.banglaModel, name: "Bangla", sizeLabel: BanglaModel.sizeLabel,
+                             download: model.downloadBanglaModel, cancel: model.cancelBanglaDownload,
+                             show: model.showBanglaModel, delete: model.deleteBanglaModel)
                 }
                 if engine == "cloud" { CloudVoiceRows() }
                 if showsLanguage {
@@ -441,6 +447,7 @@ private struct VoiceTab: View {
                 footnote("Large-v3 turbo (16-bit or 8-bit), kept in the shared Hugging Face cache so other Whisper tools can use it.")
             }
         case "parakeet": footnote("English only. Words to recognize aren't used yet.")
+        case "tinyasr": footnote("Bangla only. English words you mix in are typed in Bangla letters. Words to recognize aren't used.")
         case "cloud": CloudVoiceFooter()
         default: footnote("Built into macOS. Nothing to download.")
         }

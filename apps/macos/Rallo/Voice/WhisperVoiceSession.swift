@@ -11,6 +11,7 @@ protocol SpeechTranscribing: Sendable {
 
 extension WhisperEngine: SpeechTranscribing {}
 extension ParakeetEngine: SpeechTranscribing {}
+extension BanglaEngine: SpeechTranscribing {}
 
 /// Audio from the tap thread, handed to the driver task.
 private final class SampleBuffer: @unchecked Sendable {
@@ -46,7 +47,7 @@ final class WhisperVoiceSession: VoiceEngineSession {
     private var stopRequested = false
     private let language: String
     private let prompt: String
-    /// Whisper's stock phrases from noise ("Thank you."); Parakeet doesn't invent them (0025).
+    /// Whisper's stock phrases from noise ("Thank you."); Parakeet and tinyasr don't invent them (0025, 0026).
     private let dropsPhantoms: Bool
 
     /// `language` overrides the Settings choice (an English-only model).
@@ -90,6 +91,23 @@ final class WhisperVoiceSession: VoiceEngineSession {
                 throw VoiceMessage(text: "Couldn’t load the Parakeet model. Delete it and download it again in Settings → Voice")
             }
             return ParakeetEngine.shared
+        }
+    }
+
+    /// On-device tinyasr (Bangla only), with live previews.
+    static func bangla() -> WhisperVoiceSession {
+        WhisperVoiceSession(previews: true, language: "bn", dropsPhantoms: false) { status in
+            status("Loading the Bangla model…")
+            guard let files = await BanglaModel().locate() else {
+                await BanglaEngine.shared.unload()
+                throw VoiceMessage(text: "Download the Bangla model in Settings → Voice")
+            }
+            do {
+                try await BanglaEngine.shared.load(files)
+            } catch {
+                throw VoiceMessage(text: "Couldn’t load the Bangla model. Delete it and download it again in Settings → Voice")
+            }
+            return BanglaEngine.shared
         }
     }
 

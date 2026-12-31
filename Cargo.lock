@@ -613,6 +613,7 @@ dependencies = [
  "rallo-platform-macos",
  "tempfile",
  "thiserror",
+ "tinyasr",
  "uniffi",
  "uuid",
 ]
@@ -916,6 +917,10 @@ dependencies = [
  "num-conv",
  "time-core",
 ]
+
+[[package]]
+name = "tinyasr"
+version = "0.1.0"
 
 [[package]]
 name = "tinyvec"
